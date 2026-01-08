@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ハニーの自己肯定感アップジャーナリング</title>
+    <style>
+        :root {
+            --primary-color: #ff8c42; /* 元気が出るオレンジ */
+            --secondary-color: #ffe0b2; /* 優しい薄オレンジ */
+            --accent-color: #e65100; /* 引き締めオレンジ */
+            --text-color: #5d4037; /* 柔らかいブラウン */
+            --bg-color: #fffaf0; /* 温かみのあるアイボリー */
+            --card-bg: #ffffff;
+            --date-color: #9e9e9e;
+        }
+
+        body {
+            font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            margin-top: 20px;
+        }
+
+        /* ヘッダー */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 30px 20px;
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(255, 140, 66, 0.15);
+            border-top: 6px solid var(--primary-color);
+        }
+
+        .header h1 {
+            color: var(--primary-color);
+            margin: 0 0 10px 0;
+            font-size: 1.5rem;
+        }
+
+        .header p {
+            font-size: 0.9rem;
+            color: #8d6e63;
+            margin: 0;
+        }
+
+        /* メイン入力カード */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        /* 感情選択 */
+        .mood-section {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .mood-label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .mood-options {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .mood-radio {
+            display: none;
+        }
+
+        .mood-icon {
+            font-size: 2rem;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 50%;
+            background-color: #fff;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+            filter: grayscale(100%);
+            opacity: 0.6;
+        }
+
+        .mood-radio:checked + .mood-icon {
+            filter: grayscale(0%);
+            opacity: 1;
+            transform: scale(1.1);
+            background-color: var(--secondary-color);
+            border-color: var(--primary-color);
+        }
+
+        /* ジャーナル入力エリア */
+        .journal-section {
+            margin-bottom: 20px;
+        }
+
+        .prompt-label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: var(--text-color);
+        }
+
+        .journal-textarea {
+            width: 100%;
+            height: 120px;
+            padding: 15px;
+            border: 2px solid #eee;
+            border-radius: 12px;
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: #fafafa;
+            resize: none;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        .journal-textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background-color: #fff;
+        }
+
+        /* 保存ボタン */
+        .btn-area {
+            text-align: center;
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(230, 81, 0, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(230, 81, 0, 0.4);
+        }
+
+        /* フィードバックエリア（ポップアップ風） */
+        .feedback-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.95);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .feedback-card {
+            background-color: #fff;
+            padding: 40px 30px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 10px 30px rgba(255, 140, 66, 0.2);
+            border: 4px solid var(--secondary-color);
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            overflow-y: auto;
+            max-height: 90vh;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .hanamaru {
+            width: 100px;
+            height: 100px;
+            border: 5px solid #ff5252;
+            border-radius: 50%;
+            color: #ff5252;
+            font-size: 3rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            transform: rotate(-10deg);
+            position: relative;
+        }
+        
+        .hanamaru::after {
+            content: '';
+            position: absolute;
+            width: 120%;
+            height: 120%;
+            border: 3px solid #ff5252;
+            border-radius: 50%;
+            top: -10%;
+            left: -10%;
+            opacity: 0.5;
+            border-style: solid;
+            border-color: #ff5252 transparent transparent transparent;
+            transform: rotate(45deg);
+        }
+
+        .feedback-message {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--text-color);
+            margin-bottom: 15px;
+        }
+
+        .feedback-sub {
+            font-size: 0.95rem;
+            color: #666;
+            margin-bottom: 30px;
+            text-align: left;
+            line-height: 1.8;
+        }
+
+        .close-btn {
+            background-color: #fff;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            padding: 10px 30px;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .close-btn:hover {
+            background-color: var(--primary-color);
+            color: #fff;
+        }
+
+        /* 履歴リスト */
+        .history-section {
+            margin-top: 40px;
+        }
+        
+        .history-title {
+            text-align: center;
+            color: var(--accent-color);
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .history-title::before, .history-title::after {
+            content: '---';
+            color: var(--secondary-color);
+            margin: 0 10px;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .history-card {
+            background-color: #fff;
+            padding: 15px 20px;
+            border-radius: 12px;
+            border-left: 5px solid var(--primary-color);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            position: relative;
+        }
+
+        .history-date {
+            font-size: 0.8rem;
+            color: var(--date-color);
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .history-text {
+            font-size: 0.95rem;
+            white-space: pre-wrap;
+        }
+        
+        .delete-btn {
+            font-size: 0.8rem;
+            color: #ff5252;
+            cursor: pointer;
+            text-decoration: underline;
+            border: none;
+            background: none;
+            padding: 0;
+        }
+
+        /* リンクボタン */
+        .link-section {
+            margin-top: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .link-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            background-color: #fff;
+            color: var(--text-color);
+            text-decoration: none;
+            border-radius: 10px;
+            border: 1px solid #eee;
+            font-weight: bold;
+            transition: background-color 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .link-btn:hover {
+            background-color: #f5f5f5;
+        }
+
+        .link-btn.line {
+            background-color: #06C755;
+            color: white;
+            border: none;
+        }
+        .link-btn.line:hover {
+            background-color: #05b34c;
+        }
+
+        .icon {
+            margin-right: 8px;
+            font-size: 1.2rem;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header class="header">
+        <h1>ハニーの自己肯定感アップ<br>ジャーナリング</h1>
+        <p>書くことは、心を抱きしめること。<br>あなたの気持ちを、ここに預けてみませんか？</p>
+    </header>
+
+    <div class="card">
+        <!-- 感情選択 -->
+        <div class="mood-section">
+            <span class="mood-label">今の気分のお天気は？</span>
+            <div class="mood-options">
+                <label>
+                    <input type="radio" name="mood" value="sunny" class="mood-radio">
+                    <div class="mood-icon">☀️</div>
+                </label>
+                <label>
+                    <input type="radio" name="mood" value="cloudy" class="mood-radio">
+                    <div class="mood-icon">☁️</div>
+                </label>
+                <label>
+                    <input type="radio" name="mood" value="rainy" class="mood-radio">
+                    <div class="mood-icon">☔</div>
+                </label>
+                <label>
+                    <input type="radio" name="mood" value="thunder" class="mood-radio">
+                    <div class="mood-icon">⚡</div>
+                </label>
+            </div>
+        </div>
+
+        <!-- テキスト入力 -->
+        <div class="journal-section">
+            <label class="prompt-label">今日あったこと、感じたことを<br>自由に書き出してみましょう</label>
+            <textarea id="journal-text" class="journal-textarea" placeholder="例：今日は相手の言動に傷ついた。でも、私は言い返さずに深呼吸できた。よく耐えたね、私。"></textarea>
+        </div>
+
+        <div class="btn-area">
+            <button class="save-btn" onclick="saveJournal()">ここに気持ちを預ける</button>
+        </div>
+    </div>
+
+    <!-- 履歴エリア -->
+    <div class="history-section">
+        <h3 class="history-title">これまでの心の足跡</h3>
+        <div id="history-list" class="history-list">
+            <!-- JSで履歴が追加されます -->
+            <div style="text-align: center; color: #999; font-size: 0.9rem; padding: 20px;">
+                まだ記録はありません。<br>最初の一歩を書き出してみませんか？
+            </div>
+        </div>
+    </div>
+
+    <!-- リンク集 -->
+    <div class="link-section">
+        <a href="https://lin.ee/8lkj54K" target="_blank" class="link-btn line">
+            <span class="icon">💬</span> ピアサポートハピネス倶楽部（LINE）で相談する
+        </a>
+        <a href="https://ameblo.jp/honey7893/" target="_blank" class="link-btn">
+            <span class="icon">📝</span> ハニーのブログを読む
+        </a>
+        <a href="https://a98ditre.autosns.app/line" target="_blank" class="link-btn">
+            <span class="icon">💎</span> ハニーサロンの詳細を見る
+        </a>
+    </div>
+</div>
+
+<!-- フィードバックオーバーレイ -->
+<div id="feedback-overlay" class="feedback-overlay">
+    <div class="feedback-card">
+        <div class="hanamaru">💮</div>
+        <div id="feedback-message" class="feedback-message">
+            <!-- メッセージ -->
+        </div>
+        <div id="feedback-sub" class="feedback-sub">
+            <!-- サブメッセージ -->
+        </div>
+        <button class="close-btn" onclick="closeFeedback()">閉じる</button>
+    </div>
+</div>
+
+<script>
+    // フィードバックメッセージ集（感情別・長文）
+    const feedbackMessages = {
+        sunny: [
+            {
+                main: "気持ちが晴れているね！素晴らしい！",
+                sub: "今日、あなたが感じているその明るい気持ちは、あなたが自分自身を大切にできている証拠です。日々の小さな積み重ねが、こうして心の晴れ間を作ってくれているんですよ。<br><br>「私、いい感じ！」と声に出して、今の心地よい状態を体いっぱいに味わってくださいね。その感覚が、また明日へのエネルギーになりますから。"
+            },
+            {
+                main: "その笑顔が、あなたの一番の魅力です。",
+                sub: "穏やかな気持ちで過ごせたこと、私も自分のことのように嬉しいです。無理をせず、自分のペースを守れたからこその「晴れ模様」かもしれませんね。<br><br>この温かい気持ちを、日記という形で残してくれてありがとう。読み返すたびに、きっとまた元気をもらえるはずですよ。"
+            }
+        ],
+        cloudy: [
+            {
+                main: "モヤモヤする気持ち、吐き出せてえらい！",
+                sub: "はっきりしない天気のように、心もスッキリしない日がありますよね。でも、その「なんとなく嫌だな」という感覚に蓋をせず、ちゃんと向き合えたことが何より素晴らしいんです。<br><br>今は無理に晴らそうとしなくて大丈夫。雲はいずれ流れていきます。今日は温かいお茶でも飲んで、ぼーっとする時間を自分にプレゼントしてあげてくださいね。"
+            },
+            {
+                main: "少しお疲れ気味かもしれませんね。",
+                sub: "言葉にできない違和感や、晴れない気持ち。それは「少し休もうよ」という心からのサインかもしれません。ここまで本当によく頑張ってきましたね。<br><br>今日は自分へのハードルを極限まで下げて、「生きてるだけで満点」と自分に伝えてあげましょう。曇りの日があっても、あなたの価値は何も変わりませんから。"
+            }
+        ],
+        rainy: [
+            {
+                main: "辛かったね。ここで話してくれてありがとう。",
+                sub: "心が雨降りの日は、誰にも会いたくなくなったり、自分を責めてしまったりするかもしれません。でも、あなたは一人じゃありません。こうしてここに気持ちを預けてくれたこと、それがあなたの強さです。<br><br>涙は心のデトックスです。我慢せずに泣いてもいいんですよ。雨が上がった後の世界は、きっと今より少しだけ優しく見えます。今はただ、自分を温めてあげてください。"
+            },
+            {
+                main: "その痛みは、あなたが優しい証拠です。",
+                sub: "傷つく言葉を言われたり、理解されない悲しさを感じたり…。本当に苦しかったですよね。あなたがそれだけ傷つくのは、それだけ真剣に相手や物事に向き合ってきたからです。<br><br>今日はもう、頑張らなくていいんです。自分の心の傷に「痛かったね、よしよし」と絆創膏を貼るような気持ちで、ゆっくり休んでくださいね。"
+            }
+        ],
+        thunder: [
+            {
+                main: "怒りやざわつき、全部吐き出して正解！",
+                sub: "イライラしたり、心が嵐のように荒れてしまうこと、ありますよね。それはあなたが悪いわけではありません。それだけ理不尽なことに耐えてきた反動なのですから。<br><br>その激しい感情を、誰かにぶつけるのではなく、こうして日記にぶつけて処理できた。その自制心は本当に立派です。今は深呼吸をして、嵐が過ぎ去るのを安全な場所で待ちましょう。"
+            },
+            {
+                main: "限界までよく耐えましたね。",
+                sub: "雷が落ちるような衝撃や、心が張り裂けそうな思い。今まで本当によく一人で抱えてきましたね。もう、いい子でいようとしなくて大丈夫です。<br><br>「腹が立つ！」「悲しい！」と心の中で叫んでもいいんです。あなたのその感情は、あなたを守るための大切なエネルギー。否定せずに、「そう思って当然だよ」と認めてあげてくださいね。"
+            }
+        ],
+        none: [ // 感情未選択の場合のデフォルト
+            {
+                main: "書いてくれてありがとう！",
+                sub: "どんな些細なことでも、こうして言葉にして外に出すことが「心の整理整頓」になります。書くことで、客観的に自分を見つめる時間が作れましたね。<br><br>今日の日記は、未来のあなたが読み返した時に「こんな日もあったな」と自分を愛おしく思える、大切な記録になります。今日も一日、本当にお疲れ様でした。"
+            }
+        ]
+    };
+
+    // ローカルストレージキー
+    const STORAGE_KEY = 'honey_journal_logs';
+
+    // 初期化：履歴の読み込み
+    window.addEventListener('DOMContentLoaded', loadHistory);
+
+    function saveJournal() {
+        const text = document.getElementById('journal-text').value.trim();
+        const moodRadio = document.querySelector('input[name="mood"]:checked');
+        const mood = moodRadio ? moodRadio.value : 'none';
+        
+        if (!text && !moodRadio) {
+            alert("気分を選ぶか、日記を書いてみてくださいね🍊");
+            return;
+        }
+
+        // データの作成
+        const entry = {
+            id: Date.now(),
+            date: new Date().toLocaleString('ja-JP', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }),
+            text: text,
+            mood: moodIcon(mood)
+        };
+
+        // ローカルストレージに保存
+        const history = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        history.unshift(entry); // 新しいものを先頭に
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+
+        // 画面更新
+        loadHistory();
+        
+        // 入力クリア
+        document.getElementById('journal-text').value = '';
+        if(moodRadio) moodRadio.checked = false;
+
+        // フィードバック表示
+        showFeedback(mood);
+    }
+
+    function loadHistory() {
+        const historyList = document.getElementById('history-list');
+        const history = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+        if (history.length === 0) {
+            historyList.innerHTML = `
+                <div style="text-align: center; color: #999; font-size: 0.9rem; padding: 20px;">
+                    まだ記録はありません。<br>最初の一歩を書き出してみませんか？
+                </div>`;
+            return;
+        }
+
+        historyList.innerHTML = '';
+        history.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'history-card';
+            card.innerHTML = `
+                <div class="history-date">
+                    <span>${item.date} ${item.mood}</span>
+                    <button class="delete-btn" onclick="deleteEntry(${item.id})">削除</button>
+                </div>
+                <div class="history-text">${escapeHtml(item.text)}</div>
+            `;
+            historyList.appendChild(card);
+        });
+    }
+
+    function deleteEntry(id) {
+        if (!confirm('この記録を削除してもよろしいですか？')) return;
+        
+        let history = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        history = history.filter(item => item.id !== id);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+        loadHistory();
+    }
+
+    function showFeedback(mood) {
+        // 気分に合わせたメッセージリストを取得（なければデフォルト）
+        const messages = feedbackMessages[mood] || feedbackMessages['none'];
+        
+        // メッセージをランダムに選択
+        const randomIdx = Math.floor(Math.random() * messages.length);
+        const msg = messages[randomIdx];
+
+        document.getElementById('feedback-message').innerHTML = msg.main;
+        document.getElementById('feedback-sub').innerHTML = msg.sub;
+
+        const overlay = document.getElementById('feedback-overlay');
+        overlay.style.display = 'flex';
+    }
+
+    function closeFeedback() {
+        document.getElementById('feedback-overlay').style.display = 'none';
+        // 履歴エリアへスクロール
+        document.querySelector('.history-section').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // ヘルパー関数
+    function moodIcon(mood) {
+        switch(mood) {
+            case 'sunny': return '☀️';
+            case 'cloudy': return '☁️';
+            case 'rainy': return '☔';
+            case 'thunder': return '⚡';
+            default: return '';
+        }
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>"']/g, function(match) {
+            return {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[match];
+        });
+    }
+</script>
+
+</body>
+</html>
